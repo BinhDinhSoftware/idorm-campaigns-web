@@ -1,88 +1,169 @@
 "use client";
 import signIn from "@/firebase/auth/signIn";
+import { useAuthContext } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Form, Input, Button, Typography, message, Checkbox } from "antd";
+import {
+  MailOutlined,
+  LockOutlined,
+  AppstoreOutlined,
+} from "@ant-design/icons";
+
+const { Title, Text } = Typography;
+
+interface LoginFormValues {
+  email: string;
+  password: string;
+  remember: boolean;
+}
 
 function Page() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [messageApi, contextHolder] = message.useMessage();
+  const { user } = useAuthContext();
   const router = useRouter();
 
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      router.push("/admin");
+    }
+  }, [user, router]);
+
   // Handle form submission
-  const handleForm = async (event: { preventDefault: () => void }) => {
-    event.preventDefault();
+  const handleForm = async (values: LoginFormValues) => {
+    setLoading(true);
 
     // Attempt to sign in with provided email and password
-    const { result, error } = await signIn(email, password);
+    const { result, error } = await signIn(values.email, values.password);
 
     if (error) {
-      // Display and log any sign-in errors
-      console.log(error);
+      // Display error notification
+      const errorMessage =
+        (error as any)?.code === "auth/invalid-credential"
+          ? "Email hoặc mật khẩu không chính xác"
+          : (error as any)?.code === "auth/too-many-requests"
+            ? "Quá nhiều lần thử. Vui lòng thử lại sau"
+            : "Đăng nhập thất bại. Vui lòng thử lại";
+
+      messageApi.error(errorMessage);
+      setLoading(false);
       return;
     }
 
     // Sign in successful
-    console.log(result);
+    messageApi.success("Đăng nhập thành công!");
 
     // Redirect to the admin page
-    // Typically you would want to redirect them to a protected page an add a check to see if they are admin or
-    // create a new page for admin
-    router.push("/admin");
+    setTimeout(() => {
+      router.push("/admin");
+    }, 500);
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
-      <div className="w-full max-w-xs">
-        <form
-          onSubmit={handleForm}
-          className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4"
-        >
-          <h1 className="text-3xl font-bold mb-6 text-black">Sign In</h1>
-          <div className="mb-4">
-            <label
-              htmlFor="email"
-              className="block text-gray-700 text-sm font-bold mb-2"
-            >
-              Email
-            </label>
-            <input
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              type="email"
-              name="email"
-              id="email"
-              placeholder="example@mail.com"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-            />
+    <>
+      {contextHolder}
+      <div className="login-page">
+        {/* Hero Section */}
+        <div className="login-hero">
+          <div className="login-hero-decoration" />
+          <div className="login-hero-decoration" />
+          <div className="login-hero-content">
+            <div className="login-hero-logo">
+              <AppstoreOutlined style={{ marginRight: 12, fontSize: 48 }} />
+              iDorm
+            </div>
+            <div className="login-hero-tagline">
+              Hệ thống quản lý chiến dịch quảng cáo
+              <br />
+              và banner cho ứng dụng ký túc xá thông minh
+            </div>
           </div>
-          <div className="mb-6">
-            <label
-              htmlFor="password"
-              className="block text-gray-700 text-sm font-bold mb-2"
+        </div>
+
+        {/* Login Form Section */}
+        <div className="login-form-section">
+          <div className="login-form-wrapper">
+            <Title level={2} className="login-form-title">
+              Đăng nhập
+            </Title>
+            <Text type="secondary" className="login-form-subtitle">
+              Chào mừng trở lại! Vui lòng đăng nhập để tiếp tục.
+            </Text>
+
+            <Form
+              name="login"
+              className="login-form"
+              layout="vertical"
+              onFinish={handleForm}
+              autoComplete="off"
+              requiredMark={false}
+              size="large"
             >
-              Password
-            </label>
-            <input
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              type="password"
-              name="password"
-              id="password"
-              placeholder="password"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-            />
+              <Form.Item
+                label="Email"
+                name="email"
+                rules={[
+                  { required: true, message: "Vui lòng nhập email" },
+                  { type: "email", message: "Email không hợp lệ" },
+                ]}
+              >
+                <Input
+                  prefix={
+                    <MailOutlined style={{ color: "rgba(0,0,0,0.25)" }} />
+                  }
+                  placeholder="admin@idorm.vn"
+                  id="email-input"
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Mật khẩu"
+                name="password"
+                rules={[
+                  { required: true, message: "Vui lòng nhập mật khẩu" },
+                  {
+                    min: 6,
+                    message: "Mật khẩu phải có ít nhất 6 ký tự",
+                  },
+                ]}
+              >
+                <Input.Password
+                  prefix={
+                    <LockOutlined style={{ color: "rgba(0,0,0,0.25)" }} />
+                  }
+                  placeholder="Nhập mật khẩu"
+                  id="password-input"
+                />
+              </Form.Item>
+
+              <Form.Item name="remember" valuePropName="checked">
+                <Checkbox>Ghi nhớ đăng nhập</Checkbox>
+              </Form.Item>
+
+              <Form.Item>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  loading={loading}
+                  id="login-submit-btn"
+                >
+                  Đăng nhập
+                </Button>
+              </Form.Item>
+            </Form>
+
+            <div style={{ textAlign: "center", marginTop: 24 }}>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                © 2026 iDorm - Binh Dinh Software
+              </Text>
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            <button
-              type="submit"
-              className="w-full bg-blue-500 text-white font-semibold py-2 rounded"
-            >
-              Sign In
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

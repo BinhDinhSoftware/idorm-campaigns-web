@@ -8,7 +8,6 @@ const auth = getAuth(firebase_app);
 export default async function signUp(email: string, password: string) {
   let result = null, // Variable to store the sign-up result
     error = null; // Variable to store any error that occurs
-
   try {
     result = await createUserWithEmailAndPassword(auth, email, password); // Create a new user with email and password
   } catch (e) {

@@ -1,14 +1,14 @@
+import { AntdRegistry } from "@ant-design/nextjs-registry";
+import { ConfigProvider } from "antd";
 import { AuthContextProvider } from "@/context/AuthContext";
-import { Inter } from "next/font/google";
+import theme from "@/theme/theme";
 import "./globals.css";
-
-// Load the Inter font with 'latin' subset
-const inter = Inter({ subsets: ["latin"] });
 
 // Metadata for the application
 export const metadata = {
-  title: "Next.js + Firebase Starter",
-  description: "Template to use Next.js with Firebase",
+  title: "iDorm Admin - Quản lý chiến dịch",
+  description:
+    "Hệ thống quản lý chiến dịch quảng cáo và banner cho ứng dụng iDorm",
 };
 
 // Root layout component for the application
@@ -18,16 +18,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      {/*
-        The <head /> component will contain the components returned by the nearest parent
-        head.js. It can be used to define the document head for SEO, metadata, and other purposes.
-        Learn more at https://beta.nextjs.org/docs/api-reference/file-conventions/head
-      */}
+    <html lang="vi">
       <head />
       <body>
-        {/* Wrap the children with the AuthContextProvider to provide authentication context */}
-        <AuthContextProvider>{children}</AuthContextProvider>
+        <AntdRegistry>
+          <ConfigProvider theme={theme}>
+            {/* Wrap the children with the AuthContextProvider to provide authentication context */}
+            <AuthContextProvider>{children}</AuthContextProvider>
+          </ConfigProvider>
+        </AntdRegistry>
       </body>
     </html>
   );
