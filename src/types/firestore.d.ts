@@ -54,3 +54,17 @@ export interface FirestoreFeedback {
   deletedAt: string | null;
 }
 
+export interface DormSettings {
+  androidMinVersion: string;
+  androidLatestVersion: string;
+  androidForceUpdate: boolean;
+  iosMinVersion: string;
+  iosLatestVersion: string;
+  iosForceUpdate: boolean;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+

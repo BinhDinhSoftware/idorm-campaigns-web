@@ -6,9 +6,10 @@ import {
   setDoc, 
   getDocs, 
   query, 
-  updateDoc 
+  updateDoc,
+  getDoc
 } from "firebase/firestore";
-import { FirestoreBanner, FirestorePromotionalAd, FirestoreFeedback } from "@/types/firestore";
+import { FirestoreBanner, FirestorePromotionalAd, FirestoreFeedback, DormSettings } from "@/types/firestore";
 
 const db = getFirestore(firebase_app);
 
@@ -176,4 +177,34 @@ export async function deleteFeedback(id: string): Promise<void> {
     updatedAt: now,
   });
 }
+
+// ==========================================
+// SETTINGS SERVICES
+// ==========================================
+
+export async function getDormSettings(): Promise<DormSettings | null> {
+  try {
+    const docRef = doc(db, "idorm_settings", "app_config");
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      return docSnap.data() as DormSettings;
+    }
+    return null;
+  } catch (error) {
+    console.error("Error fetching dorm settings:", error);
+    return null;
+  }
+}
+
+export async function saveDormSettings(settings: Partial<DormSettings>, userEmail: string): Promise<void> {
+  const docRef = doc(db, "idorm_settings", "app_config");
+  const now = new Date().toISOString();
+  const data = {
+    ...settings,
+    updatedAt: now,
+    updatedBy: userEmail,
+  };
+  await setDoc(docRef, data, { merge: true });
+}
+
 
