@@ -38,3 +38,19 @@ export interface FirestorePromotionalAd {
   updatedAt: string;
   deletedAt: string | null;
 }
+
+export interface FirestoreFeedback {
+  id: string;
+  studentCode: string;
+  studentName: string;
+  email: string;
+  description: string;
+  images: string[];
+  status: "PENDING" | "PROCESSING" | "RESOLVED" | "REJECTED";
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string;
+  updatedBy: string;
+  deletedAt: string | null;
+}
+

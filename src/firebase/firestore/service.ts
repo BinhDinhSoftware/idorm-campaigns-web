@@ -8,7 +8,7 @@ import {
   query, 
   updateDoc 
 } from "firebase/firestore";
-import { FirestoreBanner, FirestorePromotionalAd } from "@/types/firestore";
+import { FirestoreBanner, FirestorePromotionalAd, FirestoreFeedback } from "@/types/firestore";
 
 const db = getFirestore(firebase_app);
 
@@ -134,3 +134,46 @@ export async function deletePromotionalAd(id: string): Promise<void> {
     updatedAt: now
   });
 }
+
+// ==========================================
+// FEEDBACK SERVICES
+// ==========================================
+
+export async function getFeedbacks(): Promise<FirestoreFeedback[]> {
+  try {
+    const q = query(collection(db, "idorm_feedbacks"));
+    const querySnapshot = await getDocs(q);
+    const feedbacks = querySnapshot.docs
+      .map(doc => ({ id: doc.id, ...doc.data() } as FirestoreFeedback))
+      .filter(feedback => !feedback.deletedAt)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return feedbacks;
+  } catch (error) {
+    console.error("Error fetching feedbacks:", error);
+    return [];
+  }
+}
+
+export async function updateFeedbackStatus(
+  id: string,
+  status: "PENDING" | "PROCESSING" | "RESOLVED" | "REJECTED",
+  userEmail: string
+): Promise<void> {
+  const docRef = doc(db, "idorm_feedbacks", id);
+  const now = new Date().toISOString();
+  await updateDoc(docRef, {
+    status,
+    updatedAt: now,
+    updatedBy: userEmail,
+  });
+}
+
+export async function deleteFeedback(id: string): Promise<void> {
+  const docRef = doc(db, "idorm_feedbacks", id);
+  const now = new Date().toISOString();
+  await updateDoc(docRef, {
+    deletedAt: now,
+    updatedAt: now,
+  });
+}
+

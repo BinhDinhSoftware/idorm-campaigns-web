@@ -6,6 +6,7 @@ import type { MenuProps } from "antd";
 import {
   PictureOutlined,
   SoundOutlined,
+  CommentOutlined,
   SettingOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -29,6 +30,11 @@ const menuItems: MenuProps["items"] = [
     key: "/admin/ads",
     icon: <SoundOutlined />,
     label: "Quảng cáo & Popup",
+  },
+  {
+    key: "/admin/feedbacks",
+    icon: <CommentOutlined />,
+    label: "Ý kiến phản hồi",
   },
   {
     type: "divider",
